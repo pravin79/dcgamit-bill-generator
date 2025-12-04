@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bill Generator - Deviya Gamit</title>
+  <style>
+    /* ---------- GLOBAL ---------- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Times New Roman", serif;
+    }
+
+    body {
+      background: #f0f0f0;
+      padding: 20px;
+    }
+
+    /* ---------- TOOLBAR ---------- */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin: 0 auto 10px;
+      max-width: 820px;
+      justify-content: flex-end;
+    }
+
+    .toolbar button {
+      padding: 8px 16px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+      transition: all 0.2s ease;
+    }
+
+    .toolbar button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .toolbar button#add-row-btn {
+      background: #0077cc;
+      color: #fff;
+    }
+
+    .toolbar button#add-row-btn:hover {
+      background: #0066b3;
+    }
+
+    .toolbar button:last-child {
+      background: #ff6600;
+      color: #fff;
+    }
+
+    .toolbar button:last-child:hover {
+      background: #e55a00;
+    }
+
+    /* ---------- BILL CONTAINER ---------- */
+    .bill {
+      position: relative;
+      width: 794px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #000;
+      padding: 10px 0px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    /* ---------- LOGO ---------- */
+    .logo-abs {
+      position: absolute;
+      top: 32px;
+      left: 35px;
+      width: 100px;
+      height: auto;
+      z-index: 5;
+    }
+
+    /* ---------- HEADER ---------- */
+    .bill-header-top {
+      position: relative;
+      text-align: center;
+      margin-top: 5px;
+      margin-bottom: 10px;
+      padding-top: 5px;
+    }
+
+    .company-title {
+      display: inline-block;
+      margin: 0 auto;
+    }
+
+    .big-title {
+      color: #ff6600;
+      font-size: 36px;
+      letter-spacing: 2px;
+      font-weight: bold;
+      margin-top: 5px;
+    }
+
+    .service-bar {
+      margin-top: 4px;
+      margin-bottom: 4px;
+      display: inline-block;
+      color: #993366;
+      background: #FFF9E6;
+      padding: 3px 8px;
+      border: 1px solid #cdcdcd;
+      font-size: 17px;
+      font-weight: bold;
+    }
+
+    .header-sub-lines {
+      margin-top: 2px;
+      font-size: 12px;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .header-sub-lines .orange {
+      color: #e67300;
+    }
+
+    .header-sub-lines .green {
+      color: #008000;
+      font-weight: bold;
+      margin-top: 5px;
+      font-size: 14px;
+    }
+
+    .cell-number {
+      position: absolute;
+      top: 0px;
+      right: 20px;
+      text-align: right;
+      font-size: 13px;
+      color: #ff0000;
+      font-weight: bold;
+      min-width: 130px;
+    }
+
+    /* ---------- CLIENT / BILL INFO TABLE - FIXED BORDERS ONLY ---------- */
+    .bill-main-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 12px;
+      border-top: 1px solid #000;
+      border-bottom: 1px solid #000;
+    }
+
+    .bill-main-table td {
+      border: none;  /* ✅ FIX: Remove all cell borders */
+      padding: 4px 5px;  /* Original padding preserved */
+      vertical-align: top;
+    }
+
+    /* ✅ FIX: Only vertical separator between columns */
+    .bill-main-table td.left {
+      width: 55%;
+      border-right: 1px solid #000;
+    }
+
+    .bill-main-table td.right {
+      width: 45%;
+      vertical-align: top;
+    }
+
+    .label {
+      font-weight: bold;
+    }
+
+    .pre-block {
+      white-space: pre-wrap;
+      font-size: 12px;
+    }
+
+    .bill-info {
+      display: inline-block;
+      margin-left: auto;
+      margin-right: 15px;
+    }
+
+    .bill-info-line {
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+
+    .bill-info-line:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ---------- ITEMS TABLE - FIXED BORDERS ONLY ---------- */
+    .bill-item-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0;
+      font-size: 13px;
+      border-top: none;
+      border-bottom: 1px solid #000;
+    }
+
+    .bill-item-table th,
+    .bill-item-table td {
+      border: 1px solid #000;
+      padding: 4px 5px;  /* Original padding preserved */
+    }
+
+    .bill-item-table th {
+      color: #001f60;
+    }
+
+    /* ✅ FIX: Remove redundant outer borders */
+    .bill-item-table tr:first-child th {
+      border-top: none;
+    }
+
+    .bill-item-table thead tr th:first-child {
+      border-left: none;
+    }
+
+    .bill-item-table thead tr th:last-child {
+      border-right: none;
+    }
+
+    .bill-item-table tbody tr td:first-child {
+      border-left: none;
+    }
+
+    .bill-item-table tbody tr td:last-child {
+      border-right: none;
+    }
+
+    .bill-item-table .total-row td:first-child {
+      border-left: none;
+    }
+
+    .bill-item-table .total-row td:last-child {
+      border-right: none;
+    }
+
+    .bill-item-table .total-row td {
+      border-bottom: none;
+      color: #001f60;
+    }
+
+    .bill-item-table th {
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .total-row td {
+      font-weight: bold;
+      text-align: right;
+      padding-right: 8px;
+    }
+
+    /* ---------- REMOVE BUTTON - FIXED ---------- */
+    .remove-btn {
+      background: #ff4444;
+      color: white;
+      border: none;  /* ✅ FIX: No default button border */
+      border-radius: 3px;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .remove-btn:hover {
+      background: #cc0000;
+      transform: scale(1.1);
+    }
+
+    .remove-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* ---------- TOTAL IN WORDS - BOTTOM BORDER ONLY ---------- */
+    .total-words {
+      font-size: 13px;
+      font-weight: bold;
+      padding: 4px 5px;  /* Original padding preserved */
+      border-bottom: 1px solid #000;  /* Only bottom border */
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      color: #001f60;
+    }
+
+    /* ---------- BLANK AREA - NO SIDE BORDERS ---------- */
+    .blank-area {
+      height: 70px;
+      border: none;  /* No borders - clean space above signature */
+    }
+
+    /* ---------- SIGNATURE ---------- */
+    .sign-row {
+      margin-top: 40px;
+      display: flex;
+      justify-content: flex-end;
+      font-size: 13px;
+    }
+
+    .sign-inner {
+      text-align: right;
+      margin-right: 40px;
+    }
+
+    .for-text {
+      margin-bottom: 30px;
+    }
+
+    /* ---------- EDITABLE FIELDS ---------- */
+    .editable {
+      outline: none;
+    }
+
+    .editable:focus {
+      background: #fffbe6;
+    }
+
+    /* ---------- PRINT STYLES ---------- */
+    .no-print {
+      display: table-cell;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .toolbar {
+        display: none;
+      }
+
+      .bill {
+        margin: 0;
+        border: 1px solid #000;
+        box-shadow: none;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+    }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media screen and (max-width: 850px) {
+      body {
+        padding: 10px;
+      }
+
+      .bill {
+        width: 100%;
+        max-width: 794px;
+      }
+
+      .toolbar {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOP TOOLBAR -->
+<div class="toolbar">
+  <button id="add-row-btn">+ Add Row</button>
+  <button onclick="window.print()">Print / Save as PDF</button>
+</div>
+
+<!-- BILL START -->
+<div class="bill" id="bill">
+
+  <!-- Logo -->
+  <img src="logo.png" class="logo-abs" alt="Company Logo" />
+
+  <!-- HEADER -->
+  <div class="bill-header-top">
+
+    <div class="company-title">
+      <div class="editable big-title" contenteditable="true">
+        DEVIYA GAMIT
+      </div>
+
+      <div class="editable service-bar" contenteditable="true">
+        AGRICULTURE &amp; HORTICULTURE SERVICE
+      </div>
+
+      <div class="header-sub-lines">
+        <div class="editable sub-line orange" contenteditable="true">
+          Farm House, Party Plot, Play Ground Lawn, Sprinkler System,
+        </div>
+        <div class="editable sub-line orange" contenteditable="true">
+          Landscape Designing Consulting, Residential &amp; Industrial Garden Specialist
+        </div>
+        <div class="editable sub-line green" contenteditable="true">
+          Add: New Gujarat Hsg. Board, 71/1391/GIDC, Vapi.
+        </div>
+      </div>
+    </div>
+
+    <div class="cell-number editable" contenteditable="true">
+      Cell : 9377015257
+    </div>
+  </div>
+
+  <!-- CLIENT + BILL INFO -->
+  <table class="bill-main-table">
+    <tr>
+      <td class="left">
+        <span class="label">To,</span><br />
+        <div class="editable pre-block" contenteditable="true">MICROMEGA PROJECT TROPICAL GREENS,
+Silvassa.</div>
+      </td>
+      <td class="right">
+        <div class="bill-info">
+          <div class="bill-info-line">
+            <span class="label">Bill No. : </span>
+            <span class="editable inline" contenteditable="true">97</span>
+          </div>
+          <div class="bill-info-line">
+            <span class="label">Date : </span>
+            <span class="editable inline" contenteditable="true">11/02/2023</span>
+          </div>
+          <div class="bill-info-line">
+            <span class="label">Work Order No. : </span>
+            <span class="editable inline" contenteditable="true"></span>
+          </div>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <!-- ITEMS TABLE -->
+  <table class="bill-item-table">
+    <thead>
+      <tr>
+        <th style="width:8%;">Sr. No.</th>
+        <th>Particulars</th>
+        <th style="width:12%;">Qty.</th>
+        <th style="width:12%;">Rate</th>
+        <th style="width:18%;">Amount</th>
+        <th class="no-print" style="width:6%;"></th>
+      </tr>
+    </thead>
+
+    <tbody id="items-body">
+      <!-- Rows injected dynamically -->
+    </tbody>
+
+    <tr class="total-row">
+      <td colspan="4">TOTAL AMOUNT</td>
+      <td class="text-right" id="total-amount">0.00</td>
+      <td class="no-print"></td>
+    </tr>
+  </table>
+
+  <!-- TOTAL IN WORDS -->
+  <div class="total-words">
+    Total Rupees: <span id="total-words">Zero Rupees Only</span>
+  </div>
+
+  <!-- BLANK AREA -->
+  <div class="blank-area"></div>
+
+  <!-- SIGNATURE -->
+  <div class="sign-row">
+    <div class="sign-inner">
+      <div class="for-text editable" contenteditable="true">For DEVIYA GAMIT</div>
+      <div class="editable" contenteditable="true">Deviya Gamit</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ========== FORMAT HELPERS ==========
+
+  function formatIndianNumber(num) {
+    if (isNaN(num)) return "";
+    const parts = num.toFixed(2).split(".");
+    let integer = parts[0];
+    const dec = parts[1];
+
+    let lastThree = integer.slice(-3);
+    const other = integer.slice(0, -3);
+    if (other !== "") lastThree = "," + lastThree;
+    const res = other.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + lastThree;
+    return res + "." + dec;
+  }
+
+  function numberToWords(num) {
+    if (num === 0) return "Zero Rupees Only";
+
+    const ones = [
+      "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
+      "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen",
+      "Seventeen", "Eighteen", "Nineteen"
+    ];
+    const tens = [
+      "", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty",
+      "Seventy", "Eighty", "Ninety"
+    ];
+
+    function twoDigits(n) {
+      if (n < 20) return ones[n];
+      return tens[Math.floor(n / 10)] + (n % 10 ? " " + ones[n % 10] : "");
+    }
+
+    function threeDigits(n) {
+      let str = "";
+      if (n > 99) {
+        str += ones[Math.floor(n / 100)] + " Hundred";
+        n = n % 100;
+        if (n) str += " ";
+      }
+      if (n) str += twoDigits(n);
+      return str;
+    }
+
+    let result = "";
+    const crore = Math.floor(num / 10000000);
+    num %= 10000000;
+    const lakh = Math.floor(num / 100000);
+    num %= 100000;
+    const thousand = Math.floor(num / 1000);
+    num %= 1000;
+    const hundred = num;
+
+    if (crore) result += threeDigits(crore) + " Crore ";
+    if (lakh) result += threeDigits(lakh) + " Lakh ";
+    if (thousand) result += threeDigits(thousand) + " Thousand ";
+    if (hundred) result += threeDigits(hundred) + " ";
+
+    return result.trim() + " Only";
+  }
+
+  // ========== ITEMS TABLE ==========
+
+  function setupItemsTable() {
+    const body = document.getElementById("items-body");
+    const addBtn = document.getElementById("add-row-btn");
+    const totalAmountEl = document.getElementById("total-amount");
+    const totalWordsEl = document.getElementById("total-words");
+
+    function recalc(formatCells = false) {
+      let total = 0;
+      const rows = Array.from(body.querySelectorAll("tr"));
+
+      rows.forEach((tr, index) => {
+        tr.querySelector(".sr").textContent = String(index + 1).padStart(2, "0");
+
+        const qtyCell = tr.querySelector(".qty");
+        const rateCell = tr.querySelector(".rate");
+        const amtCell = tr.querySelector(".amt");
+
+        const qty = parseFloat(qtyCell.textContent.replace(/[^0-9.]/g, ""));
+        const rate = parseFloat(rateCell.textContent.replace(/[^0-9.]/g, ""));
+        const typedAmtRaw = amtCell.textContent
+          .replace(/,/g, "")
+          .replace(/[^0-9.]/g, "")
+          .trim();
+
+        let amt = 0;
+
+        if (typedAmtRaw) {
+          const typedAmt = parseFloat(typedAmtRaw);
+          if (!isNaN(typedAmt)) amt = typedAmt;
+        }
+
+        if (!typedAmtRaw && !isNaN(qty) && !isNaN(rate)) {
+          amt = qty * rate;
+          if (formatCells) {
+            amtCell.textContent = amt ? formatIndianNumber(amt) : "";
+          } else if (!amtCell.textContent) {
+            amtCell.textContent = amt ? amt.toFixed(2) : "";
+          }
+        } else if (typedAmtRaw && formatCells) {
+          amtCell.textContent = amt ? formatIndianNumber(amt) : "";
+        }
+
+        total += amt;
+      });
+
+      totalAmountEl.textContent = formatIndianNumber(total || 0);
+      totalWordsEl.textContent = numberToWords(Math.round(total || 0));
+    }
+
+    function addRow(data = {}) {
+      const tr = document.createElement("tr");
+
+      tr.innerHTML = `
+        <td class="text-center sr"></td>
+        <td class="editable particulars" contenteditable="true">${data.particular || ""}</td>
+        <td class="editable qty text-center" contenteditable="true">${data.qty || ""}</td>
+        <td class="editable rate text-center" contenteditable="true">${data.rate || ""}</td>
+        <td class="amt editable text-right" contenteditable="true"></td>
+        <td class="no-print text-center">
+          <button class="remove-btn" title="Remove this row">✕</button>
+        </td>
+      `;
+
+      body.appendChild(tr);
+
+      tr.querySelectorAll(".qty, .rate, .amt").forEach((cell) => {
+        cell.addEventListener("input", () => recalc(false));
+        cell.addEventListener("blur", () => recalc(true));
+      });
+
+      tr.querySelector(".remove-btn").addEventListener("click", function() {
+        if (body.querySelectorAll("tr").length === 1) {
+          alert("Cannot remove the last row!");
+          return;
+        }
+        tr.remove();
+        recalc(true);
+      });
+
+      recalc(true);
+    }
+
+    // Initial rows
+    addRow({ particular: "Big Champa (25x25)", qty: "33", rate: "1900" });
+    addRow({ particular: "Boagan Well", qty: "700", rate: "75" });
+
+    addBtn.addEventListener("click", () => addRow());
+
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.key === "Enter") {
+        addRow();
+        const lastRow = body.querySelector("tr:last-child");
+        if (lastRow) {
+          const particularsCell = lastRow.querySelector(".particulars");
+          if (particularsCell) {
+            particularsCell.focus();
+          }
+        }
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", setupItemsTable);
+</script>
+
+</body>
+</html>
